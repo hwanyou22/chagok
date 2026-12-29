@@ -95,6 +95,29 @@ label.l{display:block;font-size:12px;color:#5B6661;margin:10px 0 4px}
 .sheet{background:#fff;width:100%;max-height:88%;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
 .hint{font-size:11.5px;color:#5B6661}
 a{color:var(--ac)}
+@media (min-width:900px){
+body{background:#E9ECE7}
+#app{max-width:1180px;flex-direction:row;height:100dvh;box-shadow:0 0 0 1px #E1E4DF}
+#app.v-welcome{flex-direction:column;max-width:560px}
+nav{order:-1;width:190px;height:auto;flex:none;flex-direction:column;justify-content:flex-start;gap:6px;padding:20px 12px;border-top:0;border-right:1px solid #E1E4DF}
+nav::before{content:'차곡차곡';display:block;font-size:20px;font-weight:700;color:var(--ac);padding:4px 12px 18px}
+nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;height:46px;padding:0 14px;border-radius:12px;font-size:14.5px}
+nav button:hover{background:#F0F2EE}
+nav button.on{background:var(--acbg)}
+.scroll{padding:0 24px 32px}
+.scroll>.title,.scroll>.card{max-width:760px}
+.scroll.hm{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr;column-gap:8px;align-items:start}
+.scroll.hm>.hhd{grid-column:1/3}
+.scroll.hm>.hcal{grid-column:1;margin-left:16px;margin-right:0;padding:14px 14px 12px}
+.scroll.hm>.hdet{grid-column:2;margin:4px 16px 0 0;position:sticky;top:12px}
+.cell{min-height:78px}
+.cell .d{font-size:13px}
+.cell .t,.cell .inc{font-size:12px}
+.modal{align-items:center;justify-content:center}
+.sheet{width:480px;max-width:92%;border-radius:20px;padding-bottom:20px}
+#toast{bottom:32px}
+button:not(:disabled):hover{filter:brightness(.97)}
+}
 </style>
 </head>
 <body>
@@ -392,7 +415,7 @@ function homeHtml() {
   const y = S.y, m = S.m, today = todayStr(), start = startMonth(), ag = monthAgg(y, m);
   const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
   let cells = '', free = 0, miss = 0;
-  for (let i = 0; i < first; i++) cells += '<div style="height:58px"></div>';
+  for (let i = 0; i < first; i++) cells += '<div class="cell" style="visibility:hidden"></div>';
   for (let d = 1; d <= days; d++) {
     const ds = dstr(y, m, d), st = dayState(ds, ag, today, start), o = ag[d] || {}, isT = ds === today, isS = ds === S.sel;
     if (st === 'free') free++; if (st === 'miss') miss++;
@@ -416,14 +439,14 @@ function homeHtml() {
     '<button class="del" data-act="edit" data-row="' + t.row + '" aria-label="고치기">수정</button></div>').join('');
   const sumInc = list.filter(t => t.kind === '수입').reduce((a, t) => a + t.amt, 0);
   const pend = S.tx.filter(t => t.pending).length;
-  return '<div class="scroll">' +
+  return '<div class="scroll hm"><div class="hhd">' +
     '<div style="padding:16px 16px 0;font-size:12px;font-weight:500;letter-spacing:0.02em;color:#5B6661">차곡차곡</div>' +
     '<div class="row" style="justify-content:space-between;padding:0 12px 4px 8px"><div class="row" style="gap:0">' +
     '<button data-act="mon" data-n="-1" aria-label="이전 달" style="width:44px;height:44px;border:0;background:none;color:#17201D;display:flex;align-items:center;justify-content:center">' + svg('<path d="M15 6l-6 6 6 6"/>', 20) + '</button>' +
     '<h1>' + y + '년 ' + m + '월</h1>' +
     '<button data-act="mon" data-n="1" aria-label="다음 달" style="width:44px;height:44px;border:0;background:none;color:#17201D;display:flex;align-items:center;justify-content:center">' + svg('<path d="M9 6l6 6-6 6"/>', 20) + '</button></div>' +
-    '<button data-act="today" style="height:44px;padding:0 16px;border:1px solid #D5D9D3;border-radius:22px;background:#fff;font-size:13px;font-weight:500;color:#17201D">오늘</button></div>' +
-    '<div style="margin:4px 16px 0;background:#fff;border:1px solid #E1E4DF;border-radius:16px;padding:10px 8px 8px">' +
+    '<button data-act="today" style="height:44px;padding:0 16px;border:1px solid #D5D9D3;border-radius:22px;background:#fff;font-size:13px;font-weight:500;color:#17201D">오늘</button></div></div>' +
+    '<div class="hcal" style="margin:4px 16px 0;background:#fff;border:1px solid #E1E4DF;border-radius:16px;padding:10px 8px 8px">' +
     '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0 0 8px;margin-bottom:6px;border-bottom:1px solid #EEF0EC;text-align:center;font-size:12px;font-weight:500">' +
     DOW.map((w, i) => '<span style="color:' + (i === 0 ? '#B3261E' : i === 6 ? '#2F5DA8' : '#5B6661') + '">' + w + '</span>').join('') + '</div>' +
     '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">' + cells + '</div>' +
@@ -431,7 +454,7 @@ function homeHtml() {
     '<span class="chip" style="background:var(--acbg);color:var(--ac)">무지출 ' + free + '일</span>' +
     '<span class="chip" style="background:#FFF3DC;color:#9A5B00">미입력 ' + miss + '일</span><span style="flex:1"></span>' +
     '<button data-act="close" style="height:44px;padding:0 14px;border:1px solid var(--ac);border-radius:12px;background:' + (S.confirm === 'close' ? 'var(--ac)' : '#fff') + ';color:' + (S.confirm === 'close' ? '#fff' : 'var(--ac)') + ';font-size:13px;font-weight:700">' + (S.confirm === 'close' ? miss + '일 무지출로?' : '이 달 마감') + '</button></div></div>' +
-    '<div style="margin:10px 16px 0;background:#fff;border-radius:14px;padding:14px 16px">' +
+    '<div class="hdet" style="margin:10px 16px 0;background:#fff;border-radius:14px;padding:14px 16px">' +
     '<div class="row" style="justify-content:space-between"><div style="font-size:15px;font-weight:700">' + sd[1] + '월 ' + sd[2] + '일 ' + DOW[dowOf(sel)] + '요일</div>' + (sIsT ? '<span style="font-size:12px;font-weight:700;color:var(--ac)">오늘</span>' : '') + '</div>' +
     (list.length ? '<div class="hint" style="margin:2px 0 6px">지출 <b style="color:#B3261E">' + fmt(sumExp) + '원</b>' + (sumInc ? ' · 수입 <b style="color:var(--ac)">' + fmt(sumInc) + '원</b>' : '') + '</div>' + rows : '<div style="font-size:13px;color:#5B6661;margin-top:2px">' + (marked ? '무지출로 표시돼 있어요' : '아직 기록이 없어요') + '</div>') +
     '<div class="row" style="margin-top:12px"><button class="btn sm" data-act="add">내역 추가</button>' +
@@ -818,6 +841,7 @@ function settingsHtml() {
 function render() {
   const app = $('app'), v = S.view;
   const active = document.activeElement && document.activeElement.id;
+  app.className = 'v-' + v;
   app.innerHTML = v === 'welcome' ? welcomeHtml() : v === 'home' ? homeHtml() : v === 'input' ? inputHtml() : v === 'stats' ? statsHtml() : v === 'pending' ? pendingHtml() : settingsHtml();
   if (active && $(active) && /^f-/.test(active)) { const el = $(active); el.focus(); try { const l = el.value.length; el.setSelectionRange(l, l); } catch (e) {} }
 }
